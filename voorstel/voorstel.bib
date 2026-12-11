@@ -1,31 +1,227 @@
 % Encoding: UTF-8
+% Bootable containers (bootc) tegen configuration drift op Raspberry Pi's
+% Alle online bronnen geraadpleegd op 2026-12-10.
 
-@Article{SabiEtAl2016,
-  author       = {Sabi, Humphrey M. and Uzoka, Faith-Michael E. and Langmia, Kehbuma and Njeh, Felix M.},
-  title        = {Conceptualizing a model for adoption of cloud computing in education},
-  journaltitle = {International Journal of Information Management},
-  year         = {2016},
-  volume       = {36},
+%---------- Vakliteratuur ------------------------------------------------------
+
+@Article{Rahman2019,
+  author       = {Rahman, Akond and Mahdavi-Hezaveh, Rezvan and Williams, Laurie},
+  title        = {A systematic mapping study of infrastructure as code research},
+  journaltitle = {Information and Software Technology},
+  year         = {2019},
+  volume       = {108},
+  pages        = {65--77},
+  doi          = {10.1016/j.infsof.2018.12.004},
+}
+
+@Book{Morris2025,
+  author    = {Morris, Kief},
+  title     = {Infrastructure as Code: Designing and Delivering Dynamic Systems for the Cloud Age},
+  edition   = {3},
+  publisher = {O'Reilly Media},
+  location  = {Sebastopol, CA},
+  year      = {2025},
+  isbn      = {9781098150358},
+}
+
+@Article{Dolstra2010,
+  author       = {Dolstra, Eelco and L{\"o}h, Andres and Pierron, Nicolas},
+  title        = {{NixOS}: A purely functional {Linux} distribution},
+  journaltitle = {Journal of Functional Programming},
+  year         = {2010},
+  volume       = {20},
+  number       = {5--6},
+  pages        = {577--615},
+  doi          = {10.1017/S0956796810000195},
+}
+
+@Article{Bauwens2020,
+  author       = {Bauwens, Jan and Ruckebusch, Peter and Giannoulis, Spilios and Moerman, Ingrid and De Poorter, Eli},
+  title        = {Over-the-Air Software Updates in the {Internet of Things}: An Overview of Key Principles},
+  journaltitle = {IEEE Communications Magazine},
+  year         = {2020},
+  volume       = {58},
   number       = {2},
-  pages        = {183--191},
-  doi          = {10.1016/j.ijinfomgt.2015.11.010},
-  url          = {http://www.sciencedirect.com/science/article/pii/S0268401215001115},
+  pages        = {35--41},
+  doi          = {10.1109/MCOM.001.1900125},
 }
 
-@Online{LewisFowler2014,
-  author    = {Lewis, James and Fowler, Martin},
-  title     = {Microservices: a definition of this new architectural term},
-  date      = {2014-03-25},
-  url       = {http://martinfowler.com/articles/microservices.html},
-  urldate   = {2016-09-01},
+@Article{Villegas2026,
+  author       = {Villegas, M{\'o}nica M. and Solar, Mauricio and Giraldo, F{\'a}ber D. and Astudillo, Hern{\'a}n},
+  title        = {{DeOTA-IoT}: A Techniques Catalog for Designing Over-the-Air ({OTA}) Update Systems for {IoT}},
+  journaltitle = {Sensors},
+  year         = {2026},
+  volume       = {26},
+  number       = {1},
+  pages        = {193},
+  doi          = {10.3390/s26010193},
 }
 
-@Online{Hykes2013,
-  author    = {Solomon Hykes},
-  title     = {The future of Linux Containers (PyCon 2013)},
-  date      = {2013-03-21},
-  url       = {https://www.youtube.com/watch?v=wW9CAH9nSLs},
-  urldate   = {2016-09-01},
+@InProceedings{Morabito2016,
+  author    = {Morabito, Roberto},
+  title     = {A Performance Evaluation of Container Technologies on {Internet of Things} Devices},
+  booktitle = {2016 IEEE Conference on Computer Communications Workshops (INFOCOM WKSHPS)},
+  year      = {2016},
+  publisher = {IEEE},
+  doi       = {10.1109/INFCOMW.2016.7562228},
+}
+
+%---------- Vakteksten over drift en immutable infrastructuur -----------------
+
+@Online{Fowler2012,
+  author  = {Fowler, Martin},
+  title   = {SnowflakeServer},
+  date    = {2012-07-10},
+  url     = {https://martinfowler.com/bliki/SnowflakeServer.html},
+  urldate = {2026-12-10},
+}
+
+@Online{Morris2013a,
+  author  = {Morris, Kief},
+  title   = {ConfigurationSynchronization},
+  date    = {2013-06-13},
+  url     = {https://martinfowler.com/bliki/ConfigurationSynchronization.html},
+  urldate = {2026-12-10},
+}
+
+@Online{Morris2013b,
+  author  = {Morris, Kief},
+  title   = {ImmutableServer},
+  date    = {2013-06-13},
+  url     = {https://martinfowler.com/bliki/ImmutableServer.html},
+  urldate = {2026-12-10},
+}
+
+@Online{Anavi2025,
+  author  = {Anavi, Leon},
+  title   = {Exploring Open Source Dual {A/B} Update Solutions for Embedded {Linux}},
+  date    = {2025-02-01},
+  organization = {FOSDEM 2025},
+  url     = {https://fosdem.org/2025/schedule/event/fosdem-2025-6299-exploring-open-source-dual-a-b-update-solutions-for-embedded-linux/},
+  urldate = {2026-12-10},
+}
+
+%---------- bootc en image mode ------------------------------------------------
+
+@Online{Bootc2026,
+  author  = {{bootc project}},
+  title   = {bootc: Transactional, in-place operating system updates using {OCI}/{Docker} container images},
+  date    = {2026},
+  url     = {https://github.com/containers/bootc},
+  urldate = {2026-12-10},
+}
+
+@Online{CNCF2025,
+  author  = {{Cloud Native Computing Foundation}},
+  title   = {bootc},
+  date    = {2025},
+  url     = {https://www.cncf.io/projects/bootc/},
+  urldate = {2026-12-10},
+}
+
+@Online{FedoraBootcIntro,
+  author  = {{Fedora Project}},
+  title   = {Getting Started with Bootable Containers},
+  url     = {https://docs.fedoraproject.org/en-US/bootc/getting-started/},
+  urldate = {2026-12-10},
+}
+
+@Online{FedoraBootcFS,
+  author  = {{Fedora Project}},
+  title   = {Understanding the {Fedora}/{CentOS} bootc filesystem layout},
+  url     = {https://docs.fedoraproject.org/en-US/bootc/filesystem/},
+  urldate = {2026-12-10},
+}
+
+@Online{FedoraBootcUpdates,
+  author  = {{Fedora Project}},
+  title   = {Auto-Updates and Manual Rollbacks},
+  url     = {https://docs.fedoraproject.org/en-US/bootc/auto-updates/},
+  urldate = {2026-12-10},
+}
+
+@Online{Micene2025,
+  author  = {Micene, Matt},
+  title   = {What is an image mode 3-way merge?},
+  date    = {2025-08-25},
+  organization = {Red Hat Developer},
+  url     = {https://developers.redhat.com/articles/2025/08/25/what-image-mode-3-way-merge},
+  urldate = {2026-12-10},
+}
+
+@Online{RedHatImageMode,
+  author  = {{Red Hat}},
+  title   = {Image mode for {Red Hat Enterprise Linux}},
+  url     = {https://developers.redhat.com/products/rhel/image-mode},
+  urldate = {2026-12-10},
+}
+
+@Online{Kastning2025,
+  author  = {Kastning, Joerg},
+  title   = {How to build, deploy, and manage image mode for {RHEL}},
+  date    = {2025-03-12},
+  organization = {Red Hat Developer},
+  url     = {https://developers.redhat.com/articles/2025/03/12/how-build-deploy-and-manage-image-mode-rhel},
+  urldate = {2026-12-10},
+}
+
+@Online{AutoSDOstree,
+  author  = {{CentOS Automotive SIG}},
+  title   = {Understanding the {OSTree} file system},
+  url     = {https://sig.centos.org/automotive/latest/building/understanding_ostree-file-system.html},
+  urldate = {2026-12-10},
+}
+
+@Online{RedHatGreenboot2024,
+  author  = {{Red Hat Developer}},
+  title   = {Greenboot: Automate rollbacks on atomically updated systems},
+  date    = {2024-08-12},
+  url     = {https://developers.redhat.com/articles/2024/08/12/greenboot-automate-rollbacks-atomically-updated-systems},
+  urldate = {2026-12-10},
+}
+
+@Online{OsbuildDeprecation,
+  author  = {{osbuild project}},
+  title   = {Deprecation notice: bootc-image-builder},
+  url     = {https://osbuild.org/docs/bootc/deprecation-notice/},
+  urldate = {2026-12-10},
+}
+
+%---------- Raspberry Pi -------------------------------------------------------
+
+@Online{FedoraRPi,
+  author  = {{Fedora Project}},
+  title   = {Architectures/{ARM}/{Raspberry} {Pi}},
+  url     = {https://fedoraproject.org/wiki/Architectures/ARM/Raspberry_Pi},
+  urldate = {2026-12-10},
+}
+
+@Online{FedoraIoTBootcRPi,
+  author  = {{Fedora Project}},
+  title   = {{Fedora IoT} Bootc Example with {Raspberry Pi}},
+  url     = {https://docs.fedoraproject.org/en-US/iot/fedora-iot-bootc-raspberry-pi-example/},
+  urldate = {2026-12-10},
+}
+
+@Online{AlmaLinuxRPi,
+  author  = {{AlmaLinux OS Foundation}},
+  title   = {{AlmaLinux} bootc images for {Raspberry Pi}},
+  url     = {https://github.com/AlmaLinux/bootc-images-rpi},
+  urldate = {2026-12-10},
+}
+
+@Online{Rothberg2025,
+  author  = {Rothberg, Valentin},
+  title   = {fedora-bootc-pi: A {Fedora} bootc image build pipeline for the {Raspberry Pi}},
+  url     = {https://github.com/vrothberg/fedora-bootc-pi},
+  urldate = {2026-12-10},
+}
+
+@Online{RPiKiosk,
+  author  = {{Raspberry Pi Ltd}},
+  title   = {How to use a {Raspberry Pi} in kiosk mode},
+  url     = {https://www.raspberrypi.com/tutorials/how-to-use-a-raspberry-pi-in-kiosk-mode/},
+  urldate = {2026-12-10},
 }
 
 @Comment{jabref-meta: databaseType:biblatex;}

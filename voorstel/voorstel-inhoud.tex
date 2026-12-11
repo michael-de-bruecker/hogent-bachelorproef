@@ -15,37 +15,81 @@
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+Jan De Nul gebruikt een aantal Raspberry Pi's om monitoringschermen aan te sturen. Elk toestel 
+draait een graphische omgeving waarmee een dashboard getoond wordt. Omdat een Raspberry Pi een goedkoop
+en zuinig toestel is, is het een voor de hand liggende keuze voor deze monitoringschermen. Het beheer
+van deze toestellen is echter grotendeels manueel. De toestellen worden eenmalig ingesteld en nadien 
+in kleine stappen en patches aangepast.
 
-\begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
-\end{itemize}
+Die werkwijze leidt tot configuration drift: toestellen die bij het instellen identiek waren wijken
+na verloop van tijd af van elkaar en hun bedoelde configuratie. Voor Jan De Nul betekent dit dat
+een fout op één scherm niet reproduceerbaar is op een ander toestel. Daarnaast kunnen configuratiefouten
+onopgemerkt blijven en een risico vormen op vlak van cybersecurity.
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
-
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
-
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
-
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+Jan De Nul werkt reeds met bootable containers en vraagt zich af of die technologie ook
+gebruikt kan worden voor de Raspberry Pi's van de monitoringschermen en of daarmee het probleem van
+configuration drift vermeden kan worden.
 
 %---------- Stand van zaken ---------------------------------------------------
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+\subsection{Configuration drift}
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+De literatuur over configuration drift en immutable infrastructure is grootendeels gericht op servers
+in datacenters of in de cloud. 
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+Configuration drift is het verschijnsel waarbij de werkelijke toestand van een systeem afwijkt van de 
+beoogde toestand. Geautomatiseerde configuratietools zoals Puppet of Chef pakken dit aan met configuration
+synchronization: een centrale specificatie wordt periodiek opnieuw toegepast, 
+zodat handmatige wijzigingen ongedaan gemaakt worden \autocite{Morris2013a}. 
+Volgens Morris \textcite{Morris2013a} heeft deze aanpak echter een fundamentele grens: elk beheerd onderdeel vraagt werk
+om te specificeren, te testen en te onderhouden, zodat in de praktijk nooit de volledige server onder controle
+staat. Wat buiten de specificatie valt, kan nog steeds afwijken.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+\subsection{Bootable containers en bootc} 
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+De bestaande documentatie van bootable containers en bootc gericht op X86 architectuur.
+
+Bootable containers combineren het idee van immutable infrastructure met de bestaande containerecosystemen.
+Een bootable container is een OCI-image dat naast de userspace ook een kernel, bootloader, drivers, etc. bevat \autocite{FedoraBootcIntro}.
+Zulke images worden gebouwd met een gewone Containerfile en tools zoals Podman of Docker, en worden opgeslagen
+in een container registry \autocite{FedoraBootcIntro}. Op de host installeert bootc het
+besturingssysteem transactioneel: een nieuw image wordt in de achtergrond klaargezet en pas bij de volgende
+herstart actief, en de vorige versie blijft beschikbaar voor een rollback \autocite{Kastning2025}. Achter
+de schermen gebruikt bootc OSTree als opslagmotor. Het project werd in januari 2025 als sandboxproject
+opgenomen in de Cloud Native Computing Foundation \autocite{CNCF2025} en vormt
+de basis van image mode in Red Hat Enterprise Linux \autocite{RedHatImageMode}.
+
+Bootc maakt echter niet het volledige bestandssysteem onveranderlijk. Het systeemgedeelte /usr is alleen-lezen en komt altijd
+uit de image, maar /etc en /var blijven standaard schrijfbaar en persistent \autocite{FedoraBootcFS}. 
+Bij een update voert bootc op /etc een 3-way merge uit: de nieuwe image dient als basis, en lokale wijzigingen 
+ten opzichte van de vorige image worden erbovenop gezet \autocite{Micene2025}. Lokaal gewijzigde bestanden blijven daarbij behouden,
+waardoor een wijziging in de image niet doorkomt \autocite{FedoraBootcFS}.
+In de standaardconfiguratie kan configuration drift in /etc dus blijven bestaan.
+Bootc laat echter toe om /etc transiënt te maken, waarbij de inhoud bij elke opstart opnieuw uit de
+image komt \autocite{FedoraBootcFS}. De CentOS Automotive SIG gebruikt die optie bewust, omdat er dan bij
+updates geen merge meer plaatsvindt en de /etc van het nieuwe image de vorige volledig vervangt \autocite{AutoSDOstree}.
+
+Om automatische uitrol mogelijk te maken gebruikt bootc een systemd-timer
+die periodiek controleert of er een nieuwe image in de registry staat, de image downloadt en het toestel her-
+start \autocite{FedoraBootcUpdates}. Met greenboot kunnen daarnaast gezondheidscontroles bij het opstarten 
+uitgevoerd worden. Indien een verplichte controle faalt, dan keert het systeem automatisch terug naar de vorige
+werkende versie (Red Hat Developer, 2024). 
+
+\subsection{Bootc op Raspberry Pi}
+
+Over het gebruik van bootc op Raspberry Pi's zijn alleen experimentele projecten beschikbaar.
+
+De Raspberry Pi is geen typisch doelplatform voor bootc. Fedora ondersteunt officieel de 
+Raspberry Pi 3 en 4 \autocite{FedoraRPi}, en de Fedora IoT-documentatie toont dat een Raspberry
+Pi met bootc switch naar een eigen image kan overschakelen, op voorwaarde dat het toestel eerst met Fe-
+dora IoT ingericht werd \autocite{FedoraIoTBootcRPi}. Voor de Raspberry Pi 5 is de officiële
+Fedora-ondersteuning nog in volle ontwikkeling. AlmaLinux publiceert experimentele bootc-images 
+voor onder meer de Raspberry Pi 4 en 5, maar vermeldt dat firmware-updates nog een probleem zijn en
+dat bootc-image-builder alleen niet volstaat om een opstartbaar image te maken \autocite{AlmaLinuxRPi}.
+
 
 % Voor literatuurverwijzingen zijn er twee belangrijke commando's:
 % \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
@@ -54,31 +98,64 @@ Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle no
 %   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
 %   ...'')
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
-
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+\subsection{Meting van de huidige drift}
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+Om in kaart te brengen welke vormen van configuration drift optreden bij de Raspberry Pi's van Jan De Nul,
+wordt een meting uitgevoerd op de bestaande toestellen. 
+Per toestel wordt een inventaris gemaakt van de geïnstalleerde pakketten en
+versies en van de SHA-256-hashes van alle bestanden in /etc, /usr en /opt, 
+en die wordt vergeleken met een referentietoestel. Dit gebeurt met een zelfgeschreven
+script of met een bestaande integriteitstool zoals AIDE.
+Het resultaat is per toestel het aantal afwijkende pakketten en bestanden, ingedeeld per map.
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+\subsection{Opstellen van de proof of concept}
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+Op basis van fase 1 wordt een geschikte basis gekozen (bv. Fedora bootc, CentOS Stream bootc
+of de AlmaLinux Raspberry Pi-images) en wordt een Containerfile opgesteld die het volledige scherm be-
+schrijft: een lichte Wayland-compositor (bv. cage of labwc), een browser in kioskmodus (Raspberry Pi Ltd, g.d.) 
+als systemd-service, het tonen van het dashboard, schermbeheer (geen blanking) en monitoring van het
+toestel zelf. 
+De volledige opstelling bestaat uit:
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\begin{itemize}
+  \item 
+\end{itemize}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+\subsection{Experimenten}
+
+De PoC wordt aan een vaste reeks scenario’s onderworpen. Elk scenario wordt 
+minstens vijf keer herhaald, op elk testtoestel en voor elke variant, en waar zinvol ook op de huidige
+opstelling:
+
+\begin{enumerate}
+  \item \textbf{Lokale wijzigingen:} een beheerder wijzigt bestanden in /usr, /etc en /var en installeert een
+  extra pakket. Gemeten wordt of de wijziging mogelijk is,
+  of ze een herstart en een update overleeft en of het detectiescript ze opmerkt.
+
+  \item \textbf{Gespreide update:} een nieuwe versie van het
+  image wordt gepubliceerd. Gemeten worden de
+  tijd tot alle toestellen op dezelfde versie (image-
+  digest) draaien, de downloadgrootte en de duur
+  dat het scherm zwart is.
+
+  \item \textbf{Foutieve update:} er wordt bewust een image
+  met een defecte kioskservice uitgerold. Gemeten
+  wordt of greenboot automatisch terugkeert naar
+  de vorige versie, en hoe lang dat duurt.
+
+  \item \textbf{Stroomonderbreking tijdens een update:} gecon-
+  troleerd wordt of het toestel daarna in een con-
+  sistente versie opstar
+\end{enumerate}
+
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
-
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
 
