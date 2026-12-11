@@ -23,9 +23,10 @@
 
 \author{Michael De Bruecker}
 \email{michael.debruecker@student.hogent.be}
+\projectrepo{https://github.com/michael-de-bruecker/hogent-bachelorproef}
 
 % TODO: Geef de co-promotor op
-\supervisor[Co-promotor]{V. Achternaam (Jan De Nul, \href{mailto:voornaam.achternaam@jandenul.com}{voornaam.achternaam@jandenul.com})}
+\supervisor[Co-promotor]{nog te bepalen (Jan De Nul, \href{mailto:voornaam.achternaam@jandenul.com}{voornaam.achternaam@jandenul.com})}
 
 \specialisation{System \& Network Administrator}
 \keywords{Bootable containers, bootc, configuration drift, Raspberry Pi}
@@ -33,22 +34,22 @@
 \begin{document}
 
 \begin{abstract}
-Jan De Nul stuurt zijn monitoringschermen aan met Raspberry Pi's die een dashboard in een
-grafische omgeving tonen. Die toestellen worden eenmalig manueel ingesteld en nadien in kleine
-stappen aangepast, waardoor ze geleidelijk van elkaar en van hun bedoelde configuratie afwijken.
-Die configuration drift maakt fouten moeilijk reproduceerbaar en vormt een risico op vlak van
-cybersecurity. Dit onderzoek gaat na hoe bootable containers, waarbij een volledig
-besturingssysteem als OCI-image gebouwd en met bootc transactioneel geïnstalleerd wordt, kunnen
-voorkomen dat drift optreedt op deze toestellen. Eerst wordt op de bestaande toestellen een
-nulmeting uitgevoerd die pakketten en bestandshashes in /etc, /usr en /opt met een referentietoestel
-vergelijkt. Daarna wordt een proof of concept gebouwd met minstens twee Raspberry Pi's die vanuit
-een bootc-image een scherm in kioskmodus aansturen, met een CI-pipeline, een containerregistry en
-greenboot voor gezondheidscontroles. Daarbij worden twee varianten vergeleken: de standaard
-3-way merge van /etc en een transiënte /etc. Een reeks scenario's rond lokale wijzigingen,
-updates, foutieve updates en stroomonderbreking meet vervolgens of drift effectief verdwijnt.
-Verwacht wordt dat drift in /usr volledig wegvalt en in /etc enkel met een transiënte /etc, en dat
-firmware- en bootloaderupdates buiten het transactionele model blijven. Het resultaat is een advies
-met een stappenplan voor een uitrol in productie.
+    Jan De Nul stuurt zijn monitoringschermen aan met Raspberry Pi's die een dashboard in een
+    grafische omgeving tonen. Die toestellen worden eenmalig manueel ingesteld en nadien in kleine
+    stappen aangepast, waardoor ze geleidelijk van elkaar en van hun bedoelde configuratie afwijken.
+    Die configuration drift maakt fouten moeilijk reproduceerbaar en vormt een risico op vlak van
+    cybersecurity. Dit onderzoek gaat na hoe bootable containers, waarbij een volledig
+    besturingssysteem als OCI-image gebouwd en met bootc transactioneel geïnstalleerd wordt, kunnen
+    voorkomen dat drift optreedt op deze toestellen. Eerst wordt op de bestaande toestellen een
+    nulmeting uitgevoerd die pakketten en bestandshashes in /etc, /usr en /opt met een referentietoestel
+    vergelijkt. Daarna wordt een proof of concept gebouwd met minstens twee Raspberry Pi's die vanuit
+    een bootc-image een scherm in kioskmodus aansturen, met een CI-pipeline, een containerregistry en
+    greenboot voor gezondheidscontroles. Daarbij worden twee varianten vergeleken: de standaard
+    3-way merge van /etc en een transiënte /etc. Een reeks scenario's rond lokale wijzigingen,
+    updates, foutieve updates en stroomonderbreking meet vervolgens of drift effectief verdwijnt.
+    Verwacht wordt dat drift in /usr volledig wegvalt en in /etc enkel met een transiënte /etc, en dat
+    firmware- en bootloaderupdates buiten het transactionele model blijven. Het resultaat is een advies
+    met een stappenplan voor een uitrol in productie.
 \end{abstract}
 
 \tableofcontents
