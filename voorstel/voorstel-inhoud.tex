@@ -22,23 +22,55 @@ van deze toestellen is echter grotendeels manueel. De toestellen worden eenmalig
 in kleine stappen en patches aangepast.
 
 Die werkwijze leidt tot configuration drift: toestellen die bij het instellen identiek waren wijken
-na verloop van tijd af van elkaar en hun bedoelde configuratie. Voor Jan De Nul betekent dit dat
+na verloop van tijd van elkaar en hun bedoelde configuratie af. Voor Jan De Nul betekent dit dat
 een fout op één scherm niet reproduceerbaar is op een ander toestel. Daarnaast kunnen configuratiefouten
 onopgemerkt blijven en een risico vormen op vlak van cybersecurity.
 
-Jan De Nul werkt reeds met bootable containers en vraagt zich af of die technologie ook
-gebruikt kan worden voor de Raspberry Pi's van de monitoringschermen en of daarmee het probleem van
+Jan De Nul werkt reeds met bootable containers. Bij die aanpak wordt een volledig besturingssysteem, 
+inclusief kernel en bootloader, als OCI-containerimage gebouwd en wordt het transactioneel
+op een host geïnstalleerd met de tool bootc \autocite{Bootc2026}.  
+Het bedrijf vraagt zich af of die technologie ook gebruikt kan worden voor de 
+Raspberry Pi's van de monitoringschermen en of daarmee het probleem van
 configuration drift vermeden kan worden.
+
+\textbf{Hoofdonderzoeksvraag}
+
+Hoe kunnen bootable containers ingezet worden om configuration drift te vermijden op de Raspberry Pi's 
+die de monitoringschermen van Jan De Nul aandrijven?
+
+\textbf{Deelvragen}
+
+\begin{enumerate}
+  \item Welke vormen van configuration drift treden van-
+  daag op bij de Raspberry Pi’s, en in welke delen van het systeem?
+
+  \item Welke bootc-basisimages en bouwmethoden zijn
+  beschikbaar voor de Raspberry Pi-modellen die
+  Jan De Nul gebruikt, en welke hardwarespecifieke beperkingen gelden er?
+
+  \item Hoe moet een bootc-image voor een monitoringscherm ontworpen worden zodat lokale 
+  wijzigingen geen blijvende drift kunnen veroorzaken?
+
+  \item Hoe kunnen updates en rollbacks betrouwbaar over de hele vloot uitgerold worden?
+
+  \item Hoe kan resterende drift op een draaiend toestel gedetecteerd en gerapporteerd worden?
+\end{enumerate}
+
+Het eindresultaat is een proof of concept (PoC): een werkende opstelling
+met minstens twee Raspberry Pi’s die een monitoringscherm aansturen vanuit een bootc-image. 
+De image wordt automatisch gebouwd in een CI-pipeline, via een containerregistry verdeeld en transactioneel op de
+toestellen geïnstalleerd en bijgewerkt.
 
 %---------- Stand van zaken ---------------------------------------------------
 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-\subsection{Configuration drift}
-
 De literatuur over configuration drift en immutable infrastructure is grootendeels gericht op servers
-in datacenters of in de cloud. 
+in datacenters of in de cloud. Daarnaast is de bestaande documentatie van bootable containers en bootc gericht op X86 architectuur.
+Ook over het gebruik van bootc op Raspberry Pi's zijn alleen experimentele projecten beschikbaar. 
+
+\subsection{Configuration drift}
 
 Configuration drift is het verschijnsel waarbij de werkelijke toestand van een systeem afwijkt van de 
 beoogde toestand. Geautomatiseerde configuratietools zoals Puppet of Chef pakken dit aan met configuration
@@ -50,14 +82,12 @@ staat. Wat buiten de specificatie valt, kan nog steeds afwijken.
 
 \subsection{Bootable containers en bootc} 
 
-De bestaande documentatie van bootable containers en bootc gericht op X86 architectuur.
-
 Bootable containers combineren het idee van immutable infrastructure met de bestaande containerecosystemen.
 Een bootable container is een OCI-image dat naast de userspace ook een kernel, bootloader, drivers, etc. bevat \autocite{FedoraBootcIntro}.
 Zulke images worden gebouwd met een gewone Containerfile en tools zoals Podman of Docker, en worden opgeslagen
 in een container registry \autocite{FedoraBootcIntro}. Op de host installeert bootc het
-besturingssysteem transactioneel: een nieuw image wordt in de achtergrond klaargezet en pas bij de volgende
-herstart actief, en de vorige versie blijft beschikbaar voor een rollback \autocite{Kastning2025}. Achter
+besturingssysteem transactioneel: een nieuw image wordt in de achtergrond klaargezet en wordt pas bij de volgende
+herstart actief. De vorige versie blijft beschikbaar voor een rollback \autocite{Kastning2025}. Achter
 de schermen gebruikt bootc OSTree als opslagmotor. Het project werd in januari 2025 als sandboxproject
 opgenomen in de Cloud Native Computing Foundation \autocite{CNCF2025} en vormt
 de basis van image mode in Red Hat Enterprise Linux \autocite{RedHatImageMode}.
@@ -80,12 +110,10 @@ werkende versie (Red Hat Developer, 2024).
 
 \subsection{Bootc op Raspberry Pi}
 
-Over het gebruik van bootc op Raspberry Pi's zijn alleen experimentele projecten beschikbaar.
-
 De Raspberry Pi is geen typisch doelplatform voor bootc. Fedora ondersteunt officieel de 
 Raspberry Pi 3 en 4 \autocite{FedoraRPi}, en de Fedora IoT-documentatie toont dat een Raspberry
-Pi met bootc switch naar een eigen image kan overschakelen, op voorwaarde dat het toestel eerst met Fe-
-dora IoT ingericht werd \autocite{FedoraIoTBootcRPi}. Voor de Raspberry Pi 5 is de officiële
+Pi met bootc switch naar een eigen image kan overschakelen, op voorwaarde dat het toestel eerst met 
+Fedora IoT ingericht werd \autocite{FedoraIoTBootcRPi}. Voor de Raspberry Pi 5 is de officiële
 Fedora-ondersteuning nog in volle ontwikkeling. AlmaLinux publiceert experimentele bootc-images 
 voor onder meer de Raspberry Pi 4 en 5, maar vermeldt dat firmware-updates nog een probleem zijn en
 dat bootc-image-builder alleen niet volstaat om een opstartbaar image te maken \autocite{AlmaLinuxRPi}.
@@ -114,48 +142,67 @@ Het resultaat is per toestel het aantal afwijkende pakketten en bestanden, inged
 
 \subsection{Opstellen van de proof of concept}
 
-Op basis van fase 1 wordt een geschikte basis gekozen (bv. Fedora bootc, CentOS Stream bootc
-of de AlmaLinux Raspberry Pi-images) en wordt een Containerfile opgesteld die het volledige scherm be-
-schrijft: een lichte Wayland-compositor (bv. cage of labwc), een browser in kioskmodus (Raspberry Pi Ltd, g.d.) 
-als systemd-service, het tonen van het dashboard, schermbeheer (geen blanking) en monitoring van het
-toestel zelf. 
+Op basis van stap 1 wordt een geschikte basis gekozen (bv. Fedora bootc, CentOS Stream bootc
+of de AlmaLinux Raspberry Pi-images) en wordt een Containerfile opgesteld die het volledige scherm 
+beschrijft: een browser in kioskmodus, het tonen van het dashboard en monitoring van het toestel zelf. 
 De volledige opstelling bestaat uit:
 
 \begin{itemize}
-  \item 
+  \item een Git-repository met de Containerfile en configuratie
+  \item een CI-pipeline die de image voor ARM bouwt en pusht naar de registry
+  \item minstens twee Raspberry Pi's 4, aangevuld met één Raspberry Pi 5
+  \item Greenboot voor gezondheidscontroles
+  \item indien nodig een extra detectiescript
 \end{itemize}
+
+Voor /etc worden twee varianten gebouwd: de standaardconfiguratie met 3-way merge en een variant met
+transiënte /etc. Toestelspecifieke gegevens worden in die tweede variant via een expliciet mechanisme
+aangeleverd (bv. kernelcommandline, een aparte configuratiepartitie of een bestand in /var).
 
 \subsection{Experimenten}
 
 De PoC wordt aan een vaste reeks scenario’s onderworpen. Elk scenario wordt 
-minstens vijf keer herhaald, op elk testtoestel en voor elke variant, en waar zinvol ook op de huidige
-opstelling:
+een aantal keer herhaald, op elk testtoestel en voor elke variant:
 
 \begin{enumerate}
   \item \textbf{Lokale wijzigingen:} een beheerder wijzigt bestanden in /usr, /etc en /var en installeert een
-  extra pakket. Gemeten wordt of de wijziging mogelijk is,
+  extra pakket. Er wordt gemeten of de wijziging mogelijk is,
   of ze een herstart en een update overleeft en of het detectiescript ze opmerkt.
 
-  \item \textbf{Gespreide update:} een nieuwe versie van het
-  image wordt gepubliceerd. Gemeten worden de
-  tijd tot alle toestellen op dezelfde versie (image-
-  digest) draaien, de downloadgrootte en de duur
-  dat het scherm zwart is.
+  \item \textbf{Gespreide update:} een nieuwe versie van de image wordt gepubliceerd. 
+  De tijd tot alle toestellen op dezelfde versie (imagedigest) draaien,
+  de downloadgrootte en de duur dat het scherm zwart is worden gemeten.
 
   \item \textbf{Foutieve update:} er wordt bewust een image
-  met een defecte kioskservice uitgerold. Gemeten
-  wordt of greenboot automatisch terugkeert naar
+  met een defecte kioskservice uitgerold. Er
+  wordt gemeten of greenboot automatisch terugkeert naar
   de vorige versie, en hoe lang dat duurt.
 
-  \item \textbf{Stroomonderbreking tijdens een update:} gecon-
-  troleerd wordt of het toestel daarna in een con-
-  sistente versie opstar
+  \item \textbf{Stroomonderbreking tijdens een update:} er wordt gecontroleerd of het toestel daarna in een consistente versie opstart
 \end{enumerate}
 
+\subsection{Analyse van de resultaten}
+
+De meetresultaten worden geanalyseerd en vergeleken met de nulmeting en de requirements. 
+Op basis daarvan wordt een advies voor Jan De Nul opgesteld, met
+aandacht voor eventuele beperkingen en een stappenplan voor een uitrol in productie.
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
+Verwacht wordt dat de nulmeting aanzienlijke verschillen tussen de huidige toestellen toont,
+zowel in pakketversies als in configuratiebestanden. Met bootc wordt verwacht dat drift in /usr volledig verdwijnt,
+omdat die map readonly is en bij elke update uit de image komt. 
+In de standaardconfiguratie blijft er waarschijnlijk wel drift mogelijk in /etc,
+omdat lokale wijzigingen de 3-way merge overleven. In de variant met transiënte /etc verwachten we dat die
+drift ook verdwijnt, ten koste van extra werk om toestelspecifieke gegevens apart aan te leveren.
 
+Voor de uitrol van updates verwachten we dat de hele vloot binnen één updatecyclus van de timer 
+convergeert naar dezelfde imagedigest, en dat een foutieve update dankzij greenboot zonder 
+fysieke tussenkomst teruggedraaid wordt.
 
+Tegelijk verwachten we praktische beperkingen die specifiek zijn voor de Raspberry Pi. Firmware- en boot-loaderupdates 
+vallen buiten het transactionele model van bootc en
+de ondersteuning voor de Raspberry Pi 5 is minder volwassen dan voor de Raspberry Pi 4.
+Het onderzoek zal per beperking aangeven of er een werkbare oplossing is of dat ze een uitrol in productie in de weg staat.
